@@ -1,0 +1,608 @@
+/*
+ * Resonance: 絕對音階脫出
+ * 全域樣式表 (Cyberpunk & Fantasy Sound Aesthetic)
+ */
+
+:root {
+    --bg-dark: #07090e;
+    --panel-bg: rgba(15, 23, 42, 0.75);
+    --panel-border: rgba(56, 189, 248, 0.2);
+    
+    --color-number: #38bdf8; /* 極高音 - 鐵琴冰藍 */
+    --color-top: #c084fc;    /* 高音 - 弦樂紫 */
+    --color-home: #fbbf24;   /* 中音 - 鋼琴金 */
+    --color-bottom: #f43f5e; /* 低音 - 貝斯紅 */
+
+    --accent-glow: rgba(56, 189, 248, 0.4);
+    --text-primary: #f8fafc;
+    --text-muted: #94a3b8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    font-family: 'Noto Sans TC', -apple-system, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+}
+
+/* 應用程式主容器 */
+.app-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 100vh;
+}
+
+/* 頂部導航列 */
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(12px);
+    border-radius: 12px;
+    padding: 12px 24px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-logo {
+    font-size: 28px;
+    color: var(--color-number);
+    text-shadow: 0 0 12px var(--color-number);
+}
+
+.brand-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #ffffff;
+}
+
+.brand-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+}
+
+.stage-nav {
+    display: flex;
+    gap: 8px;
+}
+
+.stage-tab {
+    background: rgba(30, 41, 59, 0.6);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    color: var(--text-muted);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.stage-tab:hover:not(.locked) {
+    background: rgba(56, 189, 248, 0.2);
+    color: #ffffff;
+    border-color: var(--color-number);
+}
+
+.stage-tab.active {
+    background: var(--color-number);
+    color: #04101e;
+    border-color: var(--color-number);
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
+}
+
+.stage-tab.locked {
+    opacity: 0.4;
+    cursor: not-allowed;
+    border-style: dashed;
+}
+
+/* 視覺情境與畫布區域 */
+.visual-section {
+    position: relative;
+    width: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--panel-border);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.canvas-container {
+    position: relative;
+    width: 100%;
+    height: 380px;
+}
+
+#stage-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.stage-overlay-hud {
+    position: absolute;
+    top: 16px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+}
+
+.stage-info h2 {
+    font-size: 20px;
+    color: #ffffff;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+}
+
+.stage-info span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+}
+
+.mistake-badge {
+    background: rgba(239, 68, 68, 0.2);
+    border: 1px solid rgba(239, 68, 68, 0.6);
+    color: #f87171;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
+}
+
+.ai-hint-box {
+    position: absolute;
+    bottom: 16px;
+    left: 20px;
+    right: 20px;
+    background: rgba(15, 23, 42, 0.85);
+    border-left: 4px solid var(--color-number);
+    border-radius: 8px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    backdrop-filter: blur(10px);
+}
+
+.ai-tag {
+    background: rgba(56, 189, 248, 0.2);
+    color: var(--color-number);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.hint-text {
+    font-size: 14px;
+    color: #e2e8f0;
+}
+
+/* 核心操作區與樂譜輸入 */
+.control-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(12px);
+    border-radius: 14px;
+    padding: 16px 20px;
+}
+
+.syntax-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+}
+
+.syntax-label {
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.syntax-tag {
+    background: rgba(30, 41, 59, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    color: #cbd5e1;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.input-console {
+    display: flex;
+    gap: 12px;
+}
+
+.input-wrapper {
+    position: relative;
+    flex: 1;
+}
+
+#sentence-input {
+    width: 100%;
+    background: rgba(10, 15, 28, 0.9);
+    border: 1.5px solid rgba(56, 189, 248, 0.4);
+    color: #ffffff;
+    padding: 14px 44px 14px 18px;
+    font-size: 16px;
+    font-family: 'Noto Sans TC', sans-serif;
+    border-radius: 10px;
+    outline: none;
+    transition: all 0.25s;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.5);
+}
+
+#sentence-input:focus {
+    border-color: var(--color-number);
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.35);
+}
+
+.btn-clear {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px;
+}
+
+.btn-clear:hover {
+    color: #f87171;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #0284c7, #38bdf8);
+    color: #04101e;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    white-space: nowrap;
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(56, 189, 248, 0.6);
+}
+
+.btn-primary:active {
+    transform: translateY(1px);
+}
+
+/* 虛擬實體鍵盤面板 */
+.keyboard-display-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.panel-title {
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-muted);
+}
+
+.row-legends {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.dot-number { background: var(--color-number); }
+.dot-top { background: var(--color-top); }
+.dot-home { background: var(--color-home); }
+.dot-bottom { background: var(--color-bottom); }
+
+.virtual-keyboard {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: rgba(10, 15, 26, 0.8);
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.keyboard-row {
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+}
+
+.key-cap {
+    flex: 1;
+    max-width: 58px;
+    height: 48px;
+    background: #151d2f;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: default;
+    transition: all 0.1s ease;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5);
+}
+
+.key-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: #e2e8f0;
+}
+
+.note-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    opacity: 0.7;
+}
+
+/* 鍵盤行特定色彩 */
+.key-number .note-label { color: var(--color-number); }
+.key-top .note-label { color: var(--color-top); }
+.key-home .note-label { color: var(--color-home); }
+.key-bottom .note-label { color: var(--color-bottom); }
+
+/* 按鍵按下發光激活狀態 */
+.key-cap.active.key-number {
+    background: var(--color-number);
+    color: #04101e;
+    transform: translateY(2px);
+    box-shadow: 0 0 15px var(--color-number);
+}
+.key-cap.active.key-number .key-label,
+.key-cap.active.key-number .note-label { color: #04101e; }
+
+.key-cap.active.key-top {
+    background: var(--color-top);
+    color: #04101e;
+    transform: translateY(2px);
+    box-shadow: 0 0 15px var(--color-top);
+}
+.key-cap.active.key-top .key-label,
+.key-cap.active.key-top .note-label { color: #04101e; }
+
+.key-cap.active.key-home {
+    background: var(--color-home);
+    color: #04101e;
+    transform: translateY(2px);
+    box-shadow: 0 0 15px var(--color-home);
+}
+.key-cap.active.key-home .key-label,
+.key-cap.active.key-home .note-label { color: #04101e; }
+
+.key-cap.active.key-bottom {
+    background: var(--color-bottom);
+    color: #ffffff;
+    transform: translateY(2px);
+    box-shadow: 0 0 15px var(--color-bottom);
+}
+.key-cap.active.key-bottom .key-label,
+.key-cap.active.key-bottom .note-label { color: #ffffff; }
+
+/* 終端機戰報彈窗 (HUD Toast) */
+.hud-toast {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 1000;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid var(--color-number);
+    border-radius: 8px;
+    display: flex;
+    gap: 12px;
+    padding: 14px 20px;
+    max-width: 440px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 18px rgba(56, 189, 248, 0.3);
+    backdrop-filter: blur(12px);
+    transform: translateX(120%);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+}
+
+.hud-toast.show {
+    transform: translateX(0);
+}
+
+.toast-indicator {
+    width: 4px;
+    background: var(--color-number);
+    border-radius: 2px;
+    box-shadow: 0 0 8px var(--color-number);
+}
+
+.toast-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--color-number);
+    margin-bottom: 4px;
+}
+
+.toast-msg {
+    font-size: 13px;
+    color: #e2e8f0;
+    line-height: 1.5;
+}
+
+/* 彈窗覆蓋層 */
+.overlay-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 16, 0.85);
+    backdrop-filter: blur(10px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+.overlay-modal.hidden {
+    display: none !important;
+}
+
+.overlay-card {
+    background: rgba(15, 23, 42, 0.95);
+    border: 1.5px solid var(--color-number);
+    border-radius: 16px;
+    padding: 36px 44px;
+    text-align: center;
+    max-width: 580px;
+    box-shadow: 0 0 40px rgba(56, 189, 248, 0.25);
+}
+
+.terminal-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--color-number);
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.glow-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 44px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    color: #ffffff;
+    text-shadow: 0 0 25px rgba(56, 189, 248, 0.7);
+}
+
+.sub-title {
+    font-size: 20px;
+    color: #cbd5e1;
+    margin-bottom: 20px;
+}
+
+.overlay-desc {
+    font-size: 14px;
+    color: #94a3b8;
+    line-height: 1.8;
+    margin-bottom: 28px;
+}
+
+.card-dialog {
+    background: #0d121f;
+    border: 1.5px solid rgba(56, 189, 248, 0.4);
+    border-radius: 16px;
+    padding: 24px;
+    max-width: 580px;
+    width: 90%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-number);
+}
+
+.btn-icon {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.btn-icon:hover { color: #ffffff; }
+
+.card-canvas-wrapper {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    background: #000;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#scorecard-canvas {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+.card-actions {
+    display: flex;
+    justify-content: center;
+}
+
+@media (max-width: 768px) {
+    .key-cap {
+        height: 40px;
+    }
+    .note-label {
+        display: none;
+    }
+    .row-legends {
+        display: none;
+    }
+}

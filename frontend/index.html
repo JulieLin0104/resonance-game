@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resonance：絕對音階脫出 (Resonance: Absolute Scale Escape)</title>
+    <!-- 引入 Tone.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google 字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- 主樣式表 -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 初始音訊解鎖覆蓋層 (符合瀏覽器自動播放政策) -->
+    <div id="audio-overlay" class="overlay-modal">
+        <div class="overlay-card">
+            <div class="terminal-tag">// SYSTEM INITIALIZATION</div>
+            <h1 class="glow-title">RESONANCE</h1>
+            <h2 class="sub-title">《絕對音階脫出》</h2>
+            <p class="overlay-desc">
+                這是一個結合<strong>「打字轉音樂」</strong>、<strong>「五聲音階硬體映射」</strong>與<strong>「LLM 語意言靈分析」</strong>的互動音樂解謎遊戲。<br>
+                戴上耳機，以鍵盤為琴鍵，用文字喚醒深埋地底的世界樹終端機。
+            </p>
+            <button id="btn-init-audio" class="btn-primary glow-btn">
+                ⚡ 啟動音訊共鳴核心 (INITIALIZE AUDIO)
+            </button>
+        </div>
+    </div>
+
+    <!-- 終端機戰報彈窗 (Notification Pop-up HUD) -->
+    <div id="notification-toast" class="hud-toast">
+        <div class="toast-indicator"></div>
+        <div class="toast-content">
+            <div id="toast-title" class="toast-title">> 系統連線就緒</div>
+            <div id="toast-msg" class="toast-msg">> 聲學合成器與空間殘響載入完成...</div>
+        </div>
+    </div>
+
+    <!-- 專屬言靈樂譜卡彈窗 (Social Export Modal) -->
+    <div id="card-modal" class="overlay-modal hidden">
+        <div class="card-dialog">
+            <div class="card-header">
+                <span class="card-title">✦ 專屬言靈樂譜成就卡 (Kotodama Archive)</span>
+                <button id="btn-close-card" class="btn-icon">✕</button>
+            </div>
+            <div class="card-canvas-wrapper">
+                <canvas id="scorecard-canvas"></canvas>
+            </div>
+            <div class="card-actions">
+                <button id="btn-download-card" class="btn-primary">
+                    📥 一鍵下載成就樂譜卡 (PNG)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主要遊戲畫面 -->
+    <div class="app-container">
+        <!-- 頂部導航列與關卡切換 -->
+        <header class="game-header">
+            <div class="brand">
+                <span class="brand-logo">♫</span>
+                <div>
+                    <h1 class="brand-title">RESONANCE</h1>
+                    <span class="brand-sub">絕對音階脫出 v1.0 MVP</span>
+                </div>
+            </div>
+
+            <nav class="stage-nav">
+                <button class="stage-tab active" data-stage="1">1. 齒輪大門</button>
+                <button class="stage-tab locked" data-stage="2">2. 晶化守護者</button>
+                <button class="stage-tab locked" data-stage="3">3. 世界樹終端</button>
+                <button class="stage-tab locked" data-stage="4">4. 自由演奏</button>
+            </nav>
+        </header>
+
+        <!-- 視覺情境與音波畫布 -->
+        <main class="visual-section">
+            <div class="canvas-container">
+                <canvas id="stage-canvas"></canvas>
+
+                <!-- 關卡資訊浮層 -->
+                <div class="stage-overlay-hud">
+                    <div class="stage-info">
+                        <h2 id="stage-title">📍 第一關：生鏽的齒輪大門</h2>
+                        <span id="stage-subtitle">機制教學 // 空間映射與重低音共振</span>
+                    </div>
+
+                    <!-- 第二關錯誤計數器 -->
+                    <div id="mistake-container" class="mistake-badge hidden">
+                        <span class="mistake-icon">⚠️</span>
+                        <span>低音噪聲警報：</span>
+                        <strong id="mistake-count">0 / 3</strong>
+                    </div>
+                </div>
+
+                <!-- AI 關卡指引提示 -->
+                <div class="ai-hint-box">
+                    <span class="ai-tag">AI 提示</span>
+                    <div id="ai-hint" class="hint-text">
+                        「齒輪已經生鏽卡死，需要『<strong>低沉且厚重</strong>』的震動才能將其喚醒。」
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 核心操作區：文字樂譜輸入與即時語法提示 -->
+        <section class="control-section">
+            <div class="syntax-bar">
+                <span class="syntax-label">樂譜語法：</span>
+                <span class="syntax-tag">連續字元：連續單音</span>
+                <span class="syntax-tag">空白鍵：休止符</span>
+                <span class="syntax-tag">( abc )：連音/琶音</span>
+                <span class="syntax-tag">[ abc ]：同時和弦</span>
+                <span class="syntax-tag">Shift/大寫：升半音 (#)</span>
+            </div>
+
+            <div class="input-console">
+                <div class="input-wrapper">
+                    <input type="text" id="sentence-input" autocomplete="off" spellcheck="false"
+                        placeholder="請在此輸入任意字元或樂譜（支援全球多國語言）...">
+                    <button id="btn-reset" class="btn-clear" title="清空文字">✕</button>
+                </div>
+                <button id="btn-play" class="btn-primary glow-btn-sm">
+                    ▶ 彈奏並送出檢定
+                </button>
+            </div>
+
+            <!-- 下方實體鍵盤映射指示面板 -->
+            <div class="keyboard-display-panel">
+                <div class="panel-header">
+                    <span class="panel-title">🎹 硬體實體按鍵空間映射 (C Major Pentatonic)</span>
+                    <div class="row-legends">
+                        <span class="legend-dot dot-number"></span><span class="legend-text">數字排 (極高音・鐵琴)</span>
+                        <span class="legend-dot dot-top"></span><span class="legend-text">頂排 (高音・弦樂)</span>
+                        <span class="legend-dot dot-home"></span><span class="legend-text">中排 (中音・鋼琴)</span>
+                        <span class="legend-dot dot-bottom"></span><span class="legend-text">底排 (低音・貝斯)</span>
+                    </div>
+                </div>
+                <div id="virtual-keyboard" class="virtual-keyboard">
+                    <!-- 由 mapping.js 動態渲染鍵帽 -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 模組化啟動腳本 -->
+    <script type="module">
+        import { Visualizer } from './js/visualizer.js';
+        import { GameManager } from './js/game.js';
+        import { audioManager } from './js/audio.js';
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const canvas = document.getElementById('stage-canvas');
+            const visualizer = new Visualizer(canvas, audioManager);
+            const game = new GameManager(visualizer);
+        });
+    </script>
+</body>
+</html>
