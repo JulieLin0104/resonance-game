@@ -1,5 +1,9 @@
 # 《Resonance：絕對音階脫出》 (Resonance: Absolute Scale Escape)
 
+* **課號與課程名稱**：BA5077 AIoT 產品發展實作
+* **學號與姓名**：113401535 林知瑩
+* **指導老師**： 劉書銘, 陳炫碩
+
 > 一款融合**「鍵盤空間映射音樂」**、**「文字解謎」**與**「LLM 語意言靈分析」**的 Web 實驗性互動音樂遊戲。
 
 ---
@@ -98,3 +102,19 @@ python main.py
 開啟瀏覽器前往：
 👉 **http://localhost:8000**
 點擊畫面上的 **「⚡ 啟動音訊共鳴核心」** 即可佩戴耳機進入遊戲！
+
+---
+
+## 📸 成果證據 (Evidence of Results)
+
+* **企劃與技術規格簡報**：已上傳至本 Repository 根目錄（`Resonance 遊戲企劃與技術規格.pdf`）。
+* **系統實際運行畫面與操作演示**：[點此觀看操作演示影片 (Google Drive)](https://drive.google.com/file/d/1HK21ayoQQ1XU77AhjvzjabAvNdI0sIv4/view?usp=drive_link)
+
+---
+
+## 🔗 與課程內容的關聯 (Course Relevance)
+
+本專案結合 **BA5077 AIOT 產品發展實作** 課程所學的產品開發思維與 AI 技術整合應用：
+1. **生成式 AI 與語意分析應用**：將課堂所學的 LLM API（Gemini / OpenAI）與 Prompt 設計導入遊戲機制，讓系統能即時解析玩家輸入的自然語言情緒與語意，並設計無金鑰時的本地備援機制，提升產品穩定度。
+2. **軟硬體人機介面與互動設計**：透過監聽實體鍵盤物理按鍵位置（`event.code`）打造跨語系空間音階映射，結合即時音訊頻譜視覺化，降低音樂創作門檻並強化使用者體驗（UX）。
+3. **前後端分離與產品原型實作**：從前期的產品企劃規格制定（PDF 簡報），到完成前端互動介面（HTML/CSS/JS + Tone.js）與 Python 後端服務的完整 MVP（最小可行性產品）開發與雲端版本控管部署。
